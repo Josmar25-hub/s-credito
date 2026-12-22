@@ -1,234 +1,213 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-AO">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S.crédito — Gestão Financeira &amp; Crédito P2P</title>
+  <meta name="description" content="S. Crédito — Gestão financeira pessoal e crédito P2P. FAST FAIR RELIABLE." />
+  <title>S. Crédito — FAST FAIR RELIABLE</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Cabeçalho principal em azul claro e branco -->
-  <header class="topbar">
-    <div class="container topbar-content">
-      <div class="brand">
-        <div class="brand-badge">S</div>
-        <div>
-          <h1>S.crédito</h1>
-          <p class="subtitle">Finanças, Fluxo de Caixa &amp; Crédito P2P</p>
+  <!-- ===================================================================== -->
+  <!-- TELA 1: INICIAL ANTES DO CADASTRO (Estilo PayPal + Logo.png)          -->
+  <!-- ===================================================================== -->
+  <div id="landingScreen" class="landing-screen">
+    <header class="landing-header">
+      <div class="container landing-header-inner">
+        <div class="landing-brand">
+          <!-- Marca oficial S. Crédito + FAST FAIR RELIABLE -->
+          <svg class="logo-mark-sm" viewBox="0 0 120 80" aria-hidden="true">
+            <polygon points="10,50 38,22 72,22 44,50 72,78 38,78" fill="#0f172a" />
+            <polygon
+              points="54,48 96,6 112,22 86,48 112,74 96,90"
+              transform="translate(0,-10) scale(0.85)"
+              fill="#0f172a"
+            />
+          </svg>
+          <div class="landing-brand-text">
+            <strong>S. Crédito</strong>
+            <span>FAST FAIR RELIABLE</span>
+          </div>
+        </div>
+
+        <div class="landing-auth-actions">
+          <button id="btnOpenLogin" class="btn-outline" type="button">Conectar</button>
+          <button id="btnOpenSignup" class="btn-solid" type="button">Cadastrar-se</button>
         </div>
       </div>
+    </header>
 
-      <!-- Alternância Pessoal / Empresa (inspiração PayPal) -->
-      <div class="context-switch" role="group" aria-label="Contexto da conta">
-        <button id="btnPessoal" class="switch-btn active" type="button">Pessoal</button>
-        <button id="btnEmpresa" class="switch-btn" type="button">Empresa</button>
+    <main class="landing-hero container">
+      <div class="hero-logo-box">
+        <svg class="logo-mark-lg" viewBox="0 0 220 140" role="img" aria-label="Logotipo S. Crédito">
+          <polygon
+            points="18,92 66,44 126,44 78,92 126,140 66,140"
+            transform="translate(0,-22)"
+            fill="#0f172a"
+          />
+          <polygon
+            points="102,82 164,20 192,48 152,82 192,116 164,144"
+            transform="translate(8,-12)"
+            fill="#0f172a"
+          />
+        </svg>
+        <h1 class="hero-title">S. Crédito</h1>
+        <p class="hero-tagline">FAST FAIR RELIABLE</p>
+        <p class="hero-subcopy">
+          Controle financeiro pessoal simples e ecossistema P2P — inspirado na agilidade do Express.
+        </p>
       </div>
+    </main>
 
-      <div class="header-actions">
-        <span id="contextLabel" class="context-pill">Modo: Pessoal</span>
-        <button id="btnResetDemo" class="btn-ghost" type="button" title="Restaurar dados de exemplo">
-          Resetar Exemplo
-        </button>
+    <!-- Modal de Conectar ou Cadastrar-se -->
+    <div
+      id="authModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="authModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="authModalTitle">Cadastrar-se</h2>
+          <button id="btnCloseAuth" class="icon-close" type="button" aria-label="Fechar">✕</button>
+        </div>
+
+        <form id="authForm" class="form-stack">
+          <label class="field">
+            <span>Nome completo</span>
+            <input id="authName" type="text" placeholder="Ex: Emanuel Costa" required />
+          </label>
+
+          <label class="field">
+            <span>E-mail ou telefone</span>
+            <input id="authContact" type="text" placeholder="Ex: emanuel@scredito.ao" required />
+          </label>
+
+          <label id="authBalanceField" class="field">
+            <span>Saldo inicial pessoal (Kz)</span>
+            <input id="authBalance" type="number" min="0" step="100" value="145000" />
+          </label>
+
+          <button id="authSubmitBtn" class="btn-solid full-w" type="submit">Continuar</button>
+        </form>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="container main-content">
-    <!-- Atalhos rápidos inspirados na simplicidade de uso do Express -->
-    <section class="quick-actions card" aria-label="Ações rápidas">
-      <span class="quick-label">Acesso rápido:</span>
-      <div class="quick-buttons">
-        <button type="button" class="quick-btn" data-quick-type="saida">+ Novo Gasto</button>
-        <button type="button" class="quick-btn" data-quick-type="entrada">+ Nova Entrada</button>
-        <button type="button" class="quick-btn" data-jump-tab="dividas">Dívidas &amp; Devedores</button>
-        <button type="button" class="quick-btn" data-jump-tab="p2p">Fila P2P</button>
-      </div>
-    </section>
-
-    <!-- Navegação entre os módulos do protótipo -->
-    <nav class="tabs" aria-label="Módulos do sistema">
-      <button class="tab-btn active" data-tab="visao-geral" type="button">Visão Geral &amp; Gastos</button>
-      <button class="tab-btn" data-tab="dividas" type="button">Dívidas &amp; Devedores</button>
-      <button class="tab-btn" data-tab="investimentos" type="button">Investimentos &amp; Risco</button>
-      <button class="tab-btn" data-tab="p2p" type="button">Crédito P2P &amp; Fila</button>
-    </nav>
-
-    <!-- ABA 1: VISÃO GERAL & FLUXO DE CAIXA -->
-    <section id="tab-visao-geral" class="tab-panel active">
-      <div class="section-header">
-        <div>
-          <h2 id="dashboardTitle">Painel Financeiro Pessoal</h2>
-          <p class="muted">Acompanhe entradas, saídas, peso de gastos fixos e distribuição por categoria.</p>
+  <!-- ===================================================================== -->
+  <!-- TELA 2: PÓS-CADASTRO / PAINEL EXPRESS (Foco Pessoal)                  -->
+  <!-- ===================================================================== -->
+  <div id="appScreen" class="app-screen hidden">
+    <header class="express-topbar">
+      <div class="container express-topbar-inner">
+        <div class="express-brand">
+          <span class="express-dot">S</span>
+          <strong>S. Crédito</strong>
         </div>
 
-        <!-- Filtro temporal: Dia, Semana, Mês, Ano -->
-        <div class="period-filter" role="group" aria-label="Período de análise">
-          <button class="period-btn" data-period="dia" type="button">Dia</button>
-          <button class="period-btn" data-period="semana" type="button">Semana</button>
-          <button class="period-btn active" data-period="mes" type="button">Mês</button>
-          <button class="period-btn" data-period="ano" type="button">Ano</button>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Pesquisar gastos, ganhos, dívidas, investimentos..."
+            aria-label="Pesquisar na plataforma"
+          />
         </div>
+
+        <button id="btnLogout" class="btn-ghost-sm" type="button">Sair</button>
       </div>
+    </header>
 
-      <!-- 3 pilares centrais (inspiração Chase: Poupança/Saldo, Investimentos, Gastos) -->
-      <div class="kpi-grid">
-        <article class="card kpi-card">
-          <span class="kpi-label">Poupança / Saldo Disponível</span>
-          <strong id="kpiSaldo" class="kpi-value">0 Kz</strong>
-          <small id="kpiEntradasInfo" class="kpi-meta positivo">Entradas no período: 0 Kz</small>
-        </article>
-
-        <article class="card kpi-card">
-          <span class="kpi-label">Total Investido</span>
-          <strong id="kpiInvestido" class="kpi-value">0 Kz</strong>
-          <small id="kpiRiscoMedio" class="kpi-meta neutro">Exposição monitorada por risco</small>
-        </article>
-
-        <article class="card kpi-card">
-          <span class="kpi-label">Gastos no Período</span>
-          <strong id="kpiGastos" class="kpi-value negativo">0 Kz</strong>
-          <small id="kpiFixosPct" class="kpi-meta neutro">Gastos fixos: 0%</small>
-        </article>
-      </div>
-
-      <!-- Grid principal: Formulário de lançamento + Breakdown por categoria -->
-      <div class="two-col">
-        <article class="card">
-          <h3>Registrar Movimentação</h3>
-          <p class="muted small-text">Lançamentos de 10 Kz até valores elevados no contexto selecionado.</p>
-
-          <form id="txForm" class="form-stack">
-            <div class="form-row">
-              <label class="field">
-                <span>Tipo</span>
-                <select id="txTipo" required>
-                  <option value="saida">Saída (Gasto)</option>
-                  <option value="entrada">Entrada (Receita)</option>
-                </select>
-              </label>
-
-              <label class="field">
-                <span>Valor (Kz)</span>
-                <input id="txValor" type="number" min="10" step="1" placeholder="Ex: 2500" required />
-              </label>
-            </div>
-
-            <div class="form-row">
-              <label class="field">
-                <span>Categoria / Destino</span>
-                <select id="txCategoria">
-                  <option value="Casa & Contas">Casa &amp; Contas</option>
-                  <option value="Alimentação">Alimentação</option>
-                  <option value="Transporte / Táxi">Transporte / Táxi</option>
-                  <option value="Internet & TV">Internet &amp; TV</option>
-                  <option value="Operação / Negócio">Operação / Negócio</option>
-                  <option value="Outros">Outros</option>
-                </select>
-              </label>
-
-              <label class="field">
-                <span>Recorrência</span>
-                <select id="txFixo">
-                  <option value="false">Variável / Pontual</option>
-                  <option value="true">Gasto Fixo</option>
-                </select>
-              </label>
-            </div>
-
-            <label class="field">
-              <span>Descrição curta</span>
-              <input id="txDescricao" type="text" maxlength="80" placeholder="Ex: Táxi, energia, venda..." required />
-            </label>
-
-            <button class="btn-primary" type="submit">Adicionar ao Fluxo de Caixa</button>
-          </form>
-        </article>
-
-        <article class="card">
-          <h3>Gastos por Categoria &amp; Peso Fixo</h3>
-          <p class="muted small-text">Percentual de cada categoria em relação ao total gasto no período.</p>
-
-          <div id="categoryBars" class="bars-list"></div>
-          <div class="summary-strip" id="fixedVsVariableSummary"></div>
-        </article>
-      </div>
-
-      <!-- Tabela de movimentações -->
-      <article class="card table-card">
-        <div class="card-head-row">
-          <h3>Histórico de Movimentações</h3>
-          <span id="txCountBadge" class="badge">0 registros</span>
+    <main class="container express-main">
+      <!-- Card central com informações do usuário e resumo financeiro -->
+      <section class="user-summary-card" aria-label="Resumo do usuário">
+        <div class="user-card-top">
+          <div>
+            <span class="card-kicker">Conta Pessoal</span>
+            <h2 id="userDisplayName">Usuário S. Crédito</h2>
+            <small id="userContactSub" class="card-contact">emanuel@scredito.ao</small>
+          </div>
+          <span id="userScoreBadge" class="score-pill">Fila P2P: Ativa</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th>Tipo</th>
-                <th>Valor</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody"></tbody>
-          </table>
+
+        <div class="user-card-balance">
+          <small>Saldo / Disponível</small>
+          <strong id="cardSaldo">0 Kz</strong>
         </div>
-      </article>
-    </section>
 
-    <!-- ABA 2: DÍVIDAS E DEVEDORES -->
-    <section id="tab-dividas" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Dívidas &amp; Devedores</h2>
-          <p class="muted">Controle o que você deve, quem te deve, datas de início e prazos de pagamento.</p>
+        <div class="user-card-metrics">
+          <div>
+            <span>Economias</span>
+            <strong id="cardEconomias">0 Kz</strong>
+          </div>
+          <div>
+            <span>Investimentos</span>
+            <strong id="cardInvestimentos">0 Kz</strong>
+          </div>
+          <div>
+            <span>Dívidas</span>
+            <strong id="cardDividas">0 Kz</strong>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="two-col">
-        <article class="card">
-          <h3>Minhas Dívidas (A Pagar)</h3>
-          <div id="dividasPagarList" class="items-list"></div>
-        </article>
+      <!-- Grade de opções estilo Multicaixa Express (ordem exata solicitada) -->
+      <section class="express-grid" aria-label="Opções rápidas">
+        <button class="express-tile" data-action="gastos" type="button">
+          <span class="tile-icon" aria-hidden="true">💸</span>
+          <span class="tile-label">Gastos</span>
+        </button>
 
-        <article class="card">
-          <h3>Meus Devedores (A Receber)</h3>
-          <div id="devedoresReceberList" class="items-list"></div>
-        </article>
-      </div>
-    </section>
+        <button class="express-tile" data-action="ganhos" type="button">
+          <span class="tile-icon" aria-hidden="true">💵</span>
+          <span class="tile-label">Ganhos</span>
+        </button>
 
-    <!-- ABA 3: INVESTIMENTOS E NÍVEL DE RISCO -->
-    <section id="tab-investimentos" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Carteira de Investimentos &amp; Risco</h2>
-          <p class="muted">Onde o capital está alocado, montante aplicado e nível de risco de cada posição.</p>
+        <button class="express-tile" data-action="economias" type="button">
+          <span class="tile-icon" aria-hidden="true">🐷</span>
+          <span class="tile-label">Economias</span>
+        </button>
+
+        <button class="express-tile" data-action="investimentos" type="button">
+          <span class="tile-icon" aria-hidden="true">📈</span>
+          <span class="tile-label">Investimentos</span>
+        </button>
+
+        <button class="express-tile" data-action="creditos" type="button">
+          <span class="tile-icon" aria-hidden="true">🤝</span>
+          <span class="tile-label">Pedir Créditos</span>
+        </button>
+
+        <button class="express-tile" data-action="dividas" type="button">
+          <span class="tile-icon" aria-hidden="true">📄</span>
+          <span class="tile-label">Dívidas</span>
+        </button>
+
+        <button class="express-tile" data-action="devedores" type="button">
+          <span class="tile-icon" aria-hidden="true">🧾</span>
+          <span class="tile-label">Devedores</span>
+        </button>
+      </section>
+
+      <!-- Painel contextual aberto ao clicar numa opção (ou resultados da lupa) -->
+      <section id="actionDrawer" class="drawer-card hidden" aria-live="polite">
+        <div class="drawer-head">
+          <h3 id="drawerTitle">Detalhes</h3>
+          <button id="btnCloseDrawer" class="icon-close" type="button" aria-label="Fechar painel">✕</button>
         </div>
+        <div id="drawerBody"></div>
+      </section>
+    </main>
+
+    <footer class="express-footer">
+      <div class="container express-footer-inner">
+        <span>S. Crédito • FAST FAIR RELIABLE</span>
+        <button id="btnResetDemo" class="link-btn" type="button">Resetar simulação</button>
       </div>
-
-      <div id="investimentosGrid" class="cards-grid"></div>
-    </section>
-
-    <!-- ABA 4: CRÉDITO P2P & FILA DE PRIORIDADE -->
-    <section id="tab-p2p" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Ecossistema P2P — Investidores, Tomadores &amp; Fila</h2>
-          <p class="muted">
-            Simulação do modelo da S.crédito: quem paga em dia e com juros ganha prioridade na fila.
-          </p>
-        </div>
-      </div>
-
-      <div class="callout">
-        <strong>Nota de governança e validação:</strong> Protótipo conceitual para validação com o Emanuel.
-        Regras de score, garantias, taxas, prazos e conformidade regulatória devem ser refinadas antes da operação real.
-      </div>
-
-      <div id="p2pQueueList" class="items-list"></div>
-    </section>
-  </main>
+    </footer>
+  </div>
 
   <script src="script.js"></script>
 </body>
