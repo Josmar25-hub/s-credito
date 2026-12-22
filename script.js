@@ -1,7 +1,16 @@
-const STORAGE_KEY = "scredito_express_v1";
+/**
+ * S. Crédito — Lógica principal do protótipo Express (Foco Pessoal)
+ * Compatível com index.html completo (landing, auth modal, busca, card central e 7 ações).
+ */
+
+const STORAGE_KEY = "scredito_express_v2";
 
 const DADOS_BASE = {
-  user: null, // null = exibe tela inicial antes do cadastro
+  // Simulação com usuário já cadastrado e conectado para apresentação rápida
+  user: {
+    nome: "Emanuel Costa",
+    contato: "emanuel@scredito.ao"
+  },
   saldoBase: 145000,
   economias: 90000,
   movimentos: [
@@ -13,13 +22,13 @@ const DADOS_BASE = {
     { nome: "Pool P2P Verificado", valor: 50000, risco: "Médio" }
   ],
   dividas: [
-    { pessoa: "Loja EletroSul", valor: 45000, prazo: "15 dias" }
+    { id: 10, pessoa: "Loja EletroSul", valor: 45000, prazo: "15 dias" }
   ],
   devedores: [
-    { pessoa: "Carlos M.", valor: 20000, prazo: "5 dias" }
+    { id: 20, pessoa: "Carlos M.", valor: 20000, prazo: "5 dias" }
   ],
   creditos: [
-    { perfil: "Tomador #01", valor: 150000, prazo: "3 meses", status: "Alta prioridade" }
+    { id: 30, perfil: "Tomador #01", valor: 150000, prazo: "3 meses", status: "Alta prioridade" }
   ]
 };
 
@@ -30,7 +39,16 @@ function carregarDB() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DADOS_BASE);
-    return { ...structuredClone(DADOS_BASE), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DADOS_BASE),
+      ...parsed,
+      movimentos: Array.isArray(parsed.movimentos) ? parsed.movimentos : DADOS_BASE.movimentos,
+      investimentos: Array.isArray(parsed.investimentos) ? parsed.investimentos : DADOS_BASE.investimentos,
+      dividas: Array.isArray(parsed.dividas) ? parsed.dividas : DADOS_BASE.dividas,
+      devedores: Array.isArray(parsed.devedores) ? parsed.devedores : DADOS_BASE.devedores,
+      creditos: Array.isArray(parsed.creditos) ? parsed.creditos : DADOS_BASE.creditos
+    };
   } catch (_) {
     return structuredClone(DADOS_BASE);
   }
@@ -40,21 +58,30 @@ function salvarDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-function fmtKz(v) {
-  return `${Number(v || 0).toLocaleString("pt-AO")} Kz`;
+function fmtKz(valor) {
+  return `${Number(valor || 0).toLocaleString("pt-AO")} Kz`;
+}
+
+function escapeHtml(texto) {
+  return String(texto ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function calcularSaldo() {
-  const delta = db.movimentos.reduce(
-    (acc, m) => acc + (m.tipo === "entrada" ? Number(m.valor) : -Number(m.valor)),
-    0
-  );
-  return db.saldoBase + delta;
+  const delta = db.movimentos.reduce((acc, m) => {
+    const v = Number(m.valor || 0);
+    return acc + (m.tipo === "entrada" ? v : -v);
+  }, 0);
+  return Number(db.saldoBase || 0) + delta;
 }
 
 function syncScreens() {
   const landing = document.getElementById("landingScreen");
   const app = document.getElementById("appScreen");
+
   if (db.user) {
     landing.classList.add("hidden");
     app.classList.remove("hidden");
@@ -66,14 +93,24 @@ function syncScreens() {
 }
 
 function renderCard() {
-  const totalInv = db.investimentos.reduce((a, b) => a + Number(b.valor), 0);
-  const totalDiv = db.dividas.reduce((a, b) => a + Number(b.valor), 0);
+  const totalInv = db.investimentos.reduce((acc, item) => acc + Number(item.valor || 0), 0);
+  const totalDiv = db.dividas.reduce((acc, item) => acc + Number(item.valor || 0), 0);
 
   document.getElementById("userDisplayName").textContent = db.user?.nome || "Usuário S. Crédito";
+
+  const contactSub = document.getElementById("userContactSub");
+  if (contactSub) {
+    contactSub.textContent = db.user?.contato || "";
+  }
+
   document.getElementById("cardSaldo").textContent = fmtKz(calcularSaldo());
   document.getElementById("cardEconomias").textContent = fmtKz(db.economias);
   document.getElementById("cardInvestimentos").textContent = fmtKz(totalInv);
   document.getElementById("cardDividas").textContent = fmtKz(totalDiv);
+}
+
+function fecharDrawer() {
+  document.getElementById("actionDrawer").classList.add("hidden");
 }
 
 function abrirDrawer(acao) {
@@ -91,16 +128,30 @@ function abrirDrawer(acao) {
       <form id="txQuickForm" class="form-stack">
         <label class="field">
           <span>Valor (Kz)</span>
-          <input id="txVal" type="number" min="10" required placeholder="Ex: 2500" />
+          <input id="txVal" type="number" min="10" step="1" required placeholder="Ex: 2500" />
         </label>
         <label class="field">
           <span>Descrição</span>
-          <input id="txDesc" type="text" required placeholder="${isGasto ? "Ex: Táxi, energia" : "Ex: Venda, salário"}" />
+          <input id="txDesc" type="text" maxlength="80" required placeholder="${
+            isGasto ? "Ex: Táxi, energia, alimentação" : "Ex: Venda, salário, bônus"
+          }" />
         </label>
         <button class="btn-solid" type="submit">${isGasto ? "Salvar Gasto" : "Salvar Ganho"}</button>
       </form>
       <div class="list-simple">
-        ${itens.map((i) => `<div class="list-row"><span>${i.desc}</span><strong class="${isGasto ? "negativo" : "positivo"}">${fmtKz(i.valor)}</strong></div>`).join("")}
+        ${
+          itens.length
+            ? itens
+                .map(
+                  (i) => `
+                  <div class="list-row">
+                    <span>${escapeHtml(i.desc)}</span>
+                    <strong class="${isGasto ? "negativo" : "positivo"}">${fmtKz(i.valor)}</strong>
+                  </div>`
+                )
+                .join("")
+            : `<p class="muted">Nenhum registro ainda.</p>`
+        }
       </div>
     `;
 
@@ -108,8 +159,15 @@ function abrirDrawer(acao) {
       e.preventDefault();
       const valor = Number(document.getElementById("txVal").value);
       const desc = document.getElementById("txDesc").value.trim();
-      if (!desc || valor < 10) return;
-      db.movimentos.unshift({ id: Date.now(), tipo: isGasto ? "saida" : "entrada", desc, valor, cat: title.textContent });
+      if (!desc || Number.isNaN(valor) || valor < 10) return;
+
+      db.movimentos.unshift({
+        id: Date.now(),
+        tipo: isGasto ? "saida" : "entrada",
+        desc,
+        valor,
+        cat: isGasto ? "Gastos" : "Ganhos"
+      });
       salvarDB();
       renderCard();
       abrirDrawer(acao);
@@ -124,14 +182,17 @@ function abrirDrawer(acao) {
       <form id="ecoForm" class="form-stack" style="margin-top:10px;">
         <label class="field">
           <span>Adicionar às economias (Kz)</span>
-          <input id="ecoVal" type="number" min="100" required />
+          <input id="ecoVal" type="number" min="100" step="100" required placeholder="Ex: 10000" />
         </label>
         <button class="btn-solid" type="submit">Guardar</button>
       </form>
     `;
+
     document.getElementById("ecoForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      db.economias += Number(document.getElementById("ecoVal").value || 0);
+      const add = Number(document.getElementById("ecoVal").value || 0);
+      if (add <= 0) return;
+      db.economias = Number(db.economias || 0) + add;
       salvarDB();
       renderCard();
       abrirDrawer("economias");
@@ -141,7 +202,51 @@ function abrirDrawer(acao) {
 
   if (acao === "investimentos") {
     title.textContent = "Investimentos";
-    body.innerHTML = `<div class="list-simple">${db.investimentos.map((i) => `<div class="list-row"><span>${i.nome} (${i.risco})</span><strong>${fmtKz(i.valor)}</strong></div>`).join("")}</div>`;
+    body.innerHTML = `
+      <form id="invForm" class="form-stack">
+        <label class="field">
+          <span>Nome da posição</span>
+          <input id="invNome" type="text" maxlength="60" required placeholder="Ex: Fundo S. Crédito" />
+        </label>
+        <label class="field">
+          <span>Valor aplicado (Kz)</span>
+          <input id="invVal" type="number" min="1000" step="100" required placeholder="Ex: 50000" />
+        </label>
+        <label class="field">
+          <span>Risco</span>
+          <select id="invRisco">
+            <option value="Baixo">Baixo</option>
+            <option value="Médio" selected>Médio</option>
+            <option value="Alto">Alto</option>
+          </select>
+        </label>
+        <button class="btn-solid" type="submit">Adicionar Investimento</button>
+      </form>
+      <div class="list-simple">
+        ${db.investimentos
+          .map(
+            (i) => `
+            <div class="list-row">
+              <span>${escapeHtml(i.nome)} (${escapeHtml(i.risco)})</span>
+              <strong>${fmtKz(i.valor)}</strong>
+            </div>`
+          )
+          .join("")}
+      </div>
+    `;
+
+    document.getElementById("invForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("invNome").value.trim();
+      const valor = Number(document.getElementById("invVal").value);
+      const risco = document.getElementById("invRisco").value;
+      if (!nome || Number.isNaN(valor) || valor < 1000) return;
+
+      db.investimentos.unshift({ nome, valor, risco });
+      salvarDB();
+      renderCard();
+      abrirDrawer("investimentos");
+    });
     return;
   }
 
@@ -149,18 +254,43 @@ function abrirDrawer(acao) {
     title.textContent = "Pedir Créditos (P2P)";
     body.innerHTML = `
       <form id="credForm" class="form-stack">
-        <label class="field"><span>Valor desejado (Kz)</span><input id="credVal" type="number" min="5000" required /></label>
-        <label class="field"><span>Prazo</span><select id="credPrazo"><option>1 mês</option><option selected>3 meses</option><option>6 meses</option></select></label>
+        <label class="field">
+          <span>Valor desejado (Kz)</span>
+          <input id="credVal" type="number" min="5000" step="500" required placeholder="Ex: 150000" />
+        </label>
+        <label class="field">
+          <span>Prazo</span>
+          <select id="credPrazo">
+            <option value="1 mês">1 mês</option>
+            <option value="3 meses" selected>3 meses</option>
+            <option value="6 meses">6 meses</option>
+          </select>
+        </label>
         <button class="btn-solid" type="submit">Enviar Pedido</button>
       </form>
-      <div class="list-simple">${db.creditos.map((c) => `<div class="list-row"><span>${c.perfil} • ${c.prazo}</span><strong>${fmtKz(c.valor)}</strong></div>`).join("")}</div>
+      <div class="list-simple">
+        ${db.creditos
+          .map(
+            (c) => `
+            <div class="list-row">
+              <span>${escapeHtml(c.perfil)} • ${escapeHtml(c.prazo)} (${escapeHtml(c.status)})</span>
+              <strong>${fmtKz(c.valor)}</strong>
+            </div>`
+          )
+          .join("")}
+      </div>
     `;
+
     document.getElementById("credForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const valor = Number(document.getElementById("credVal").value);
+      const prazo = document.getElementById("credPrazo").value;
+      if (Number.isNaN(valor) || valor < 5000) return;
+
       db.creditos.unshift({
         perfil: db.user?.nome || "Solicitante",
-        valor: Number(document.getElementById("credVal").value),
-        prazo: document.getElementById("credPrazo").value,
+        valor,
+        prazo,
         status: "Em fila"
       });
       salvarDB();
@@ -171,39 +301,130 @@ function abrirDrawer(acao) {
 
   if (acao === "dividas") {
     title.textContent = "Dívidas";
-    body.innerHTML = `<div class="list-simple">${db.dividas.map((d) => `<div class="list-row"><span>${d.pessoa} (${d.prazo})</span><strong class="negativo">${fmtKz(d.valor)}</strong></div>`).join("")}</div>`;
+    body.innerHTML = `
+      <form id="divForm" class="form-stack">
+        <label class="field">
+          <span>Credor / Descrição</span>
+          <input id="divPessoa" type="text" maxlength="60" required placeholder="Ex: Renda da casa" />
+        </label>
+        <label class="field">
+          <span>Valor (Kz)</span>
+          <input id="divVal" type="number" min="100" step="100" required placeholder="Ex: 30000" />
+        </label>
+        <label class="field">
+          <span>Prazo</span>
+          <input id="divPrazo" type="text" maxlength="30" required placeholder="Ex: 10 dias" />
+        </label>
+        <button class="btn-solid" type="submit">Registar Dívida</button>
+      </form>
+      <div class="list-simple">
+        ${db.dividas
+          .map(
+            (d) => `
+            <div class="list-row">
+              <span>${escapeHtml(d.pessoa)} (${escapeHtml(d.prazo)})</span>
+              <strong class="negativo">${fmtKz(d.valor)}</strong>
+            </div>`
+          )
+          .join("")}
+      </div>
+    `;
+
+    document.getElementById("divForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pessoa = document.getElementById("divPessoa").value.trim();
+      const valor = Number(document.getElementById("divVal").value);
+      const prazo = document.getElementById("divPrazo").value.trim();
+      if (!pessoa || !prazo || Number.isNaN(valor) || valor < 100) return;
+
+      db.dividas.unshift({ id: Date.now(), pessoa, valor, prazo });
+      salvarDB();
+      renderCard();
+      abrirDrawer("dividas");
+    });
     return;
   }
 
   if (acao === "devedores") {
     title.textContent = "Devedores";
-    body.innerHTML = `<div class="list-simple">${db.devedores.map((d) => `<div class="list-row"><span>${d.pessoa} (${d.prazo})</span><strong class="positivo">${fmtKz(d.valor)}</strong></div>`).join("")}</div>`;
+    body.innerHTML = `
+      <form id="devForm" class="form-stack">
+        <label class="field">
+          <span>Nome do devedor</span>
+          <input id="devPessoa" type="text" maxlength="60" required placeholder="Ex: João S." />
+        </label>
+        <label class="field">
+          <span>Valor a receber (Kz)</span>
+          <input id="devVal" type="number" min="100" step="100" required placeholder="Ex: 15000" />
+        </label>
+        <label class="field">
+          <span>Prazo</span>
+          <input id="devPrazo" type="text" maxlength="30" required placeholder="Ex: 7 dias" />
+        </label>
+        <button class="btn-solid" type="submit">Registar Devedor</button>
+      </form>
+      <div class="list-simple">
+        ${db.devedores
+          .map(
+            (d) => `
+            <div class="list-row">
+              <span>${escapeHtml(d.pessoa)} (${escapeHtml(d.prazo)})</span>
+              <strong class="positivo">${fmtKz(d.valor)}</strong>
+            </div>`
+          )
+          .join("")}
+      </div>
+    `;
+
+    document.getElementById("devForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pessoa = document.getElementById("devPessoa").value.trim();
+      const valor = Number(document.getElementById("devVal").value);
+      const prazo = document.getElementById("devPrazo").value.trim();
+      if (!pessoa || !prazo || Number.isNaN(valor) || valor < 100) return;
+
+      db.devedores.unshift({ id: Date.now(), pessoa, valor, prazo });
+      salvarDB();
+      abrirDrawer("devedores");
+    });
   }
 }
 
 function pesquisar(termo) {
   const q = termo.trim().toLowerCase();
   const drawer = document.getElementById("actionDrawer");
+
   if (!q) {
-    drawer.classList.add("hidden");
+    fecharDrawer();
     return;
   }
 
   const hits = [
-    ...db.movimentos.filter((m) => m.desc.toLowerCase().includes(q)).map((m) => `${m.cat}: ${m.desc} (${fmtKz(m.valor)})`),
-    ...db.dividas.filter((d) => d.pessoa.toLowerCase().includes(q)).map((d) => `Dívida: ${d.pessoa} (${fmtKz(d.valor)})`),
-    ...db.devedores.filter((d) => d.pessoa.toLowerCase().includes(q)).map((d) => `Devedor: ${d.pessoa} (${fmtKz(d.valor)})`),
-    ...db.investimentos.filter((i) => i.nome.toLowerCase().includes(q)).map((i) => `Investimento: ${i.nome} (${fmtKz(i.valor)})`)
+    ...db.movimentos
+      .filter((m) => m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q))
+      .map((m) => `${m.cat}: ${m.desc} (${fmtKz(m.valor)})`),
+    ...db.dividas
+      .filter((d) => d.pessoa.toLowerCase().includes(q))
+      .map((d) => `Dívida: ${d.pessoa} (${fmtKz(d.valor)})`),
+    ...db.devedores
+      .filter((d) => d.pessoa.toLowerCase().includes(q))
+      .map((d) => `Devedor: ${d.pessoa} (${fmtKz(d.valor)})`),
+    ...db.investimentos
+      .filter((i) => i.nome.toLowerCase().includes(q) || i.risco.toLowerCase().includes(q))
+      .map((i) => `Investimento: ${i.nome} (${fmtKz(i.valor)})`),
+    ...db.creditos
+      .filter((c) => c.perfil.toLowerCase().includes(q) || c.status.toLowerCase().includes(q))
+      .map((c) => `Crédito P2P: ${c.perfil} (${fmtKz(c.valor)})`)
   ];
 
   drawer.classList.remove("hidden");
   document.getElementById("drawerTitle").textContent = `Busca: "${termo}"`;
   document.getElementById("drawerBody").innerHTML = hits.length
-    ? `<div class="list-simple">${hits.map((h) => `<div class="list-row"><span>${h}</span></div>`).join("")}</div>`
+    ? `<div class="list-simple">${hits.map((h) => `<div class="list-row"><span>${escapeHtml(h)}</span></div>`).join("")}</div>`
     : `<p class="muted">Nenhum resultado encontrado.</p>`;
 }
 
-// Eventos
+// Eventos de autenticação (Landing -> App)
 document.getElementById("btnOpenSignup").addEventListener("click", () => {
   authMode = "signup";
   document.getElementById("authModalTitle").textContent = "Cadastrar-se";
@@ -226,6 +447,7 @@ document.getElementById("authForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const nome = document.getElementById("authName").value.trim() || "Usuário";
   const contato = document.getElementById("authContact").value.trim();
+
   if (authMode === "signup") {
     db.saldoBase = Number(document.getElementById("authBalance").value || 0);
   }
@@ -238,17 +460,31 @@ document.getElementById("authForm").addEventListener("submit", (e) => {
 document.getElementById("btnLogout").addEventListener("click", () => {
   db.user = null;
   salvarDB();
+  fecharDrawer();
   syncScreens();
 });
 
+// Eventos do painel Express
 document.querySelectorAll(".express-tile").forEach((btn) => {
   btn.addEventListener("click", () => abrirDrawer(btn.dataset.action));
 });
 
-document.getElementById("btnCloseDrawer").addEventListener("click", () => {
-  document.getElementById("actionDrawer").classList.add("hidden");
+document.getElementById("btnCloseDrawer").addEventListener("click", fecharDrawer);
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  pesquisar(e.target.value);
 });
 
-document.getElementById("searchInput").addEventListener("input", (e) => pesquisar(e.target.value));
+const btnResetDemo = document.getElementById("btnResetDemo");
+if (btnResetDemo) {
+  btnResetDemo.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    db = structuredClone(DADOS_BASE);
+    salvarDB();
+    fecharDrawer();
+    renderCard();
+  });
+}
 
+// Inicialização
 syncScreens();
