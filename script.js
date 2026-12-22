@@ -1,380 +1,254 @@
-// Estado inicial de demonstração para a S.crédito
-const hoje = new Date();
-const diasAtras = (n) => {
-  const d = new Date(hoje);
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
+const STORAGE_KEY = "scredito_express_v1";
+
+const DADOS_BASE = {
+  user: null, // null = exibe tela inicial antes do cadastro
+  saldoBase: 145000,
+  economias: 90000,
+  movimentos: [
+    { id: 1, tipo: "saida", desc: "Táxi centro", valor: 2500, cat: "Gastos" },
+    { id: 2, tipo: "entrada", desc: "Salário / Renda", valor: 180000, cat: "Ganhos" }
+  ],
+  investimentos: [
+    { nome: "Reserva Liquidez", valor: 90000, risco: "Baixo" },
+    { nome: "Pool P2P Verificado", valor: 50000, risco: "Médio" }
+  ],
+  dividas: [
+    { pessoa: "Loja EletroSul", valor: 45000, prazo: "15 dias" }
+  ],
+  devedores: [
+    { pessoa: "Carlos M.", valor: 20000, prazo: "5 dias" }
+  ],
+  creditos: [
+    { perfil: "Tomador #01", valor: 150000, prazo: "3 meses", status: "Alta prioridade" }
+  ]
 };
 
-const DADOS_INICIAIS = {
-  pessoal: {
-    saldoBase: 145000,
-    transacoes: [
-      { id: 1, data: diasAtras(0), descricao: "Táxi até o trabalho", categoria: "Transporte / Táxi", tipo: "saida", valor: 2500, fixo: false },
-      { id: 2, data: diasAtras(1), descricao: "Renda / Salário base", categoria: "Outros", tipo: "entrada", valor: 180000, fixo: true },
-      { id: 3, data: diasAtras(3), descricao: "Energia elétrica e água", categoria: "Casa & Contas", tipo: "saida", valor: 18500, fixo: true },
-      { id: 4, data: diasAtras(6), descricao: "Compras de alimentação", categoria: "Alimentação", tipo: "saida", valor: 32000, fixo: true },
-      { id: 5, data: diasAtras(12), descricao: "Pacote internet & TV", categoria: "Internet & TV", tipo: "saida", valor: 12000, fixo: true }
-    ],
-    dividas: [
-      { pessoa: "Loja EletroSul", valor: 45000, inicio: diasAtras(15), vencimento: diasAtras(-15), tipo: "pagar" }
-    ],
-    devedores: [
-      { pessoa: "Carlos M.", valor: 20000, inicio: diasAtras(10), vencimento: diasAtras(-5), tipo: "receber" }
-    ],
-    investimentos: [
-      { nome: "Reserva de Liquidez / Poupança", valor: 90000, risco: "baixo", retorno: "8% a.a." },
-      { nome: "Pool P2P Verificado (3 meses)", valor: 50000, risco: "medio", retorno: "14% no ciclo" }
-    ]
-  },
-  empresa: {
-    saldoBase: 420000,
-    transacoes: [
-      { id: 101, data: diasAtras(0), descricao: "Venda de mercadorias (lote)", categoria: "Operação / Negócio", tipo: "entrada", valor: 260000, fixo: false },
-      { id: 102, data: diasAtras(2), descricao: "Entrega / Transporte de carga", categoria: "Transporte / Táxi", tipo: "saida", valor: 15000, fixo: false },
-      { id: 103, data: diasAtras(8), descricao: "Aluguel do ponto/espaço", categoria: "Casa & Contas", tipo: "saida", valor: 95000, fixo: true },
-      { id: 104, data: diasAtras(20), descricao: "Reposição de estoque", categoria: "Operação / Negócio", tipo: "saida", valor: 140000, fixo: false }
-    ],
-    dividas: [
-      { pessoa: "Fornecedor Atacado Central", valor: 120000, inicio: diasAtras(20), vencimento: diasAtras(-10), tipo: "pagar" }
-    ],
-    devedores: [
-      { pessoa: "Cliente Comercial Kiala", valor: 85000, inicio: diasAtras(7), vencimento: diasAtras(-14), tipo: "receber" }
-    ],
-    investimentos: [
-      { nome: "Fundo de Caixa Operacional", valor: 200000, risco: "baixo", retorno: "7% a.a." },
-      { nome: "Crédito Produtivo P2P", valor: 110000, risco: "alto", retorno: "18% no ciclo" }
-    ]
-  }
-};
+let db = carregarDB();
+let authMode = "signup"; // "signup" | "login"
 
-const FILA_P2P = [
-  {
-    nome: "Tomador #01 — Perfil Recorrente",
-    finalidade: "Reabilitação de espaço comercial",
-    valor: 150000,
-    prazo: "3 meses",
-    juros: "12%",
-    historico: "5/5 parcelas pagas em dia",
-    prioridade: "Alta Prioridade"
-  },
-  {
-    nome: "Tomador #02 — Trabalhador Assalariado",
-    finalidade: "Aquisição de veículo para deslocamento",
-    valor: 220000,
-    prazo: "6 meses",
-    juros: "14%",
-    historico: "2/2 parcelas pagas em dia",
-    prioridade: "Média-Alta Prioridade"
-  },
-  {
-    nome: "Tomador #03 — Novo Cadastro",
-    finalidade: "Expansão de estoque",
-    valor: 80000,
-    prazo: "2 meses",
-    juros: "16%",
-    historico: "Sem histórico anterior (em validação)",
-    prioridade: "Validação Inicial"
-  }
-];
-
-let estado = carregarEstado();
-let contextoAtual = "pessoal";
-let periodoAtual = "mes";
-
-function carregarEstado() {
-  const salvo = localStorage.getItem("scredito_proto_v2");
-  if (salvo) {
-    try {
-      return JSON.parse(salvo);
-    } catch (_) {
-      return structuredClone(DADOS_INICIAIS);
-    }
-  }
-  return structuredClone(DADOS_INICIAIS);
-}
-
-function salvarEstado() {
-  localStorage.setItem("scredito_proto_v2", JSON.stringify(estado));
-}
-
-function formatarKz(valor) {
-  return `${Number(valor || 0).toLocaleString("pt-AO")} Kz`;
-}
-
-function dentroDoPeriodo(dataIso, periodo) {
-  const data = new Date(`${dataIso}T00:00:00`);
-  const diffDias = (hoje - data) / (1000 * 60 * 60 * 24);
-  if (diffDias < -1) return true;
-
-  switch (periodo) {
-    case "dia":
-      return diffDias <= 1;
-    case "semana":
-      return diffDias <= 7;
-    case "mes":
-      return diffDias <= 30;
-    case "ano":
-      return diffDias <= 365;
-    default:
-      return true;
+function carregarDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DADOS_BASE);
+    return { ...structuredClone(DADOS_BASE), ...JSON.parse(raw) };
+  } catch (_) {
+    return structuredClone(DADOS_BASE);
   }
 }
 
-function ativarAba(nomeAba) {
-  document.querySelectorAll(".tab-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === nomeAba);
-  });
-  document.querySelectorAll(".tab-panel").forEach((p) => {
-    p.classList.toggle("active", p.id === `tab-${nomeAba}`);
-  });
+function salvarDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-function renderizarTudo() {
-  const perfil = estado[contextoAtual];
-  const txPeriodo = perfil.transacoes.filter((t) => dentroDoPeriodo(t.data, periodoAtual));
-
-  const entradas = txPeriodo
-    .filter((t) => t.tipo === "entrada")
-    .reduce((acc, t) => acc + Number(t.valor), 0);
-
-  const saidas = txPeriodo
-    .filter((t) => t.tipo === "saida")
-    .reduce((acc, t) => acc + Number(t.valor), 0);
-
-  const gastosFixos = txPeriodo
-    .filter((t) => t.tipo === "saida" && t.fixo)
-    .reduce((acc, t) => acc + Number(t.valor), 0);
-
-  const pctFixos = saidas > 0 ? Math.round((gastosFixos / saidas) * 100) : 0;
-  const totalInvestido = perfil.investimentos.reduce((acc, inv) => acc + Number(inv.valor), 0);
-
-  const saldoTotal =
-    perfil.saldoBase +
-    perfil.transacoes.reduce((acc, t) => acc + (t.tipo === "entrada" ? Number(t.valor) : -Number(t.valor)), 0);
-
-  document.getElementById("contextLabel").textContent =
-    `Modo: ${contextoAtual === "pessoal" ? "Pessoal" : "Empresa"}`;
-  document.getElementById("dashboardTitle").textContent =
-    contextoAtual === "pessoal" ? "Painel Financeiro Pessoal" : "Painel Financeiro Empresarial";
-
-  document.getElementById("kpiSaldo").textContent = formatarKz(saldoTotal);
-  document.getElementById("kpiEntradasInfo").textContent = `Entradas no período: ${formatarKz(entradas)}`;
-  document.getElementById("kpiInvestido").textContent = formatarKz(totalInvestido);
-  document.getElementById("kpiRiscoMedio").textContent = `${perfil.investimentos.length} posições ativas`;
-  document.getElementById("kpiGastos").textContent = formatarKz(saidas);
-  document.getElementById("kpiFixosPct").textContent = `Gastos fixos: ${pctFixos}% do gasto no período`;
-
-  renderizarCategorias(txPeriodo, saidas, gastosFixos);
-  renderizarTabela(perfil.transacoes);
-  renderizarDividas(perfil);
-  renderizarInvestimentos(perfil.investimentos);
-  renderizarFilaP2P();
+function fmtKz(v) {
+  return `${Number(v || 0).toLocaleString("pt-AO")} Kz`;
 }
 
-function renderizarCategorias(txPeriodo, totalSaidas, gastosFixos) {
-  const container = document.getElementById("categoryBars");
-  const resumoFixos = document.getElementById("fixedVsVariableSummary");
+function calcularSaldo() {
+  const delta = db.movimentos.reduce(
+    (acc, m) => acc + (m.tipo === "entrada" ? Number(m.valor) : -Number(m.valor)),
+    0
+  );
+  return db.saldoBase + delta;
+}
 
-  const porCategoria = {};
-  txPeriodo
-    .filter((t) => t.tipo === "saida")
-    .forEach((t) => {
-      porCategoria[t.categoria] = (porCategoria[t.categoria] || 0) + Number(t.valor);
-    });
-
-  const entradasCat = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]);
-
-  if (entradasCat.length === 0 || totalSaidas === 0) {
-    container.innerHTML = `<p class="muted small-text">Sem gastos registrados neste período.</p>`;
+function syncScreens() {
+  const landing = document.getElementById("landingScreen");
+  const app = document.getElementById("appScreen");
+  if (db.user) {
+    landing.classList.add("hidden");
+    app.classList.remove("hidden");
+    renderCard();
   } else {
-    container.innerHTML = entradasCat
-      .map(([cat, valor]) => {
-        const pct = Math.round((valor / totalSaidas) * 100);
-        return `
-          <div>
-            <div class="bar-item-head">
-              <span>${cat}</span>
-              <strong>${formatarKz(valor)} (${pct}%)</strong>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+    app.classList.add("hidden");
+    landing.classList.remove("hidden");
+  }
+}
+
+function renderCard() {
+  const totalInv = db.investimentos.reduce((a, b) => a + Number(b.valor), 0);
+  const totalDiv = db.dividas.reduce((a, b) => a + Number(b.valor), 0);
+
+  document.getElementById("userDisplayName").textContent = db.user?.nome || "Usuário S. Crédito";
+  document.getElementById("cardSaldo").textContent = fmtKz(calcularSaldo());
+  document.getElementById("cardEconomias").textContent = fmtKz(db.economias);
+  document.getElementById("cardInvestimentos").textContent = fmtKz(totalInv);
+  document.getElementById("cardDividas").textContent = fmtKz(totalDiv);
+}
+
+function abrirDrawer(acao) {
+  const drawer = document.getElementById("actionDrawer");
+  const title = document.getElementById("drawerTitle");
+  const body = document.getElementById("drawerBody");
+  drawer.classList.remove("hidden");
+
+  if (acao === "gastos" || acao === "ganhos") {
+    const isGasto = acao === "gastos";
+    title.textContent = isGasto ? "Apontar Gastos" : "Apontar Ganhos";
+    const itens = db.movimentos.filter((m) => m.tipo === (isGasto ? "saida" : "entrada"));
+
+    body.innerHTML = `
+      <form id="txQuickForm" class="form-stack">
+        <label class="field">
+          <span>Valor (Kz)</span>
+          <input id="txVal" type="number" min="10" required placeholder="Ex: 2500" />
+        </label>
+        <label class="field">
+          <span>Descrição</span>
+          <input id="txDesc" type="text" required placeholder="${isGasto ? "Ex: Táxi, energia" : "Ex: Venda, salário"}" />
+        </label>
+        <button class="btn-solid" type="submit">${isGasto ? "Salvar Gasto" : "Salvar Ganho"}</button>
+      </form>
+      <div class="list-simple">
+        ${itens.map((i) => `<div class="list-row"><span>${i.desc}</span><strong class="${isGasto ? "negativo" : "positivo"}">${fmtKz(i.valor)}</strong></div>`).join("")}
+      </div>
+    `;
+
+    document.getElementById("txQuickForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const valor = Number(document.getElementById("txVal").value);
+      const desc = document.getElementById("txDesc").value.trim();
+      if (!desc || valor < 10) return;
+      db.movimentos.unshift({ id: Date.now(), tipo: isGasto ? "saida" : "entrada", desc, valor, cat: title.textContent });
+      salvarDB();
+      renderCard();
+      abrirDrawer(acao);
+    });
+    return;
   }
 
-  const variaveis = Math.max(0, totalSaidas - gastosFixos);
-  resumoFixos.innerHTML = `
-    Fixos: <strong>${formatarKz(gastosFixos)}</strong> • Variáveis: <strong>${formatarKz(variaveis)}</strong>
-  `;
+  if (acao === "economias") {
+    title.textContent = "Economias";
+    body.innerHTML = `
+      <p class="muted">Total guardado: <strong>${fmtKz(db.economias)}</strong></p>
+      <form id="ecoForm" class="form-stack" style="margin-top:10px;">
+        <label class="field">
+          <span>Adicionar às economias (Kz)</span>
+          <input id="ecoVal" type="number" min="100" required />
+        </label>
+        <button class="btn-solid" type="submit">Guardar</button>
+      </form>
+    `;
+    document.getElementById("ecoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.economias += Number(document.getElementById("ecoVal").value || 0);
+      salvarDB();
+      renderCard();
+      abrirDrawer("economias");
+    });
+    return;
+  }
+
+  if (acao === "investimentos") {
+    title.textContent = "Investimentos";
+    body.innerHTML = `<div class="list-simple">${db.investimentos.map((i) => `<div class="list-row"><span>${i.nome} (${i.risco})</span><strong>${fmtKz(i.valor)}</strong></div>`).join("")}</div>`;
+    return;
+  }
+
+  if (acao === "creditos") {
+    title.textContent = "Pedir Créditos (P2P)";
+    body.innerHTML = `
+      <form id="credForm" class="form-stack">
+        <label class="field"><span>Valor desejado (Kz)</span><input id="credVal" type="number" min="5000" required /></label>
+        <label class="field"><span>Prazo</span><select id="credPrazo"><option>1 mês</option><option selected>3 meses</option><option>6 meses</option></select></label>
+        <button class="btn-solid" type="submit">Enviar Pedido</button>
+      </form>
+      <div class="list-simple">${db.creditos.map((c) => `<div class="list-row"><span>${c.perfil} • ${c.prazo}</span><strong>${fmtKz(c.valor)}</strong></div>`).join("")}</div>
+    `;
+    document.getElementById("credForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.creditos.unshift({
+        perfil: db.user?.nome || "Solicitante",
+        valor: Number(document.getElementById("credVal").value),
+        prazo: document.getElementById("credPrazo").value,
+        status: "Em fila"
+      });
+      salvarDB();
+      abrirDrawer("creditos");
+    });
+    return;
+  }
+
+  if (acao === "dividas") {
+    title.textContent = "Dívidas";
+    body.innerHTML = `<div class="list-simple">${db.dividas.map((d) => `<div class="list-row"><span>${d.pessoa} (${d.prazo})</span><strong class="negativo">${fmtKz(d.valor)}</strong></div>`).join("")}</div>`;
+    return;
+  }
+
+  if (acao === "devedores") {
+    title.textContent = "Devedores";
+    body.innerHTML = `<div class="list-simple">${db.devedores.map((d) => `<div class="list-row"><span>${d.pessoa} (${d.prazo})</span><strong class="positivo">${fmtKz(d.valor)}</strong></div>`).join("")}</div>`;
+  }
 }
 
-function renderizarTabela(transacoes) {
-  const tbody = document.getElementById("txTableBody");
-  document.getElementById("txCountBadge").textContent = `${transacoes.length} registros`;
+function pesquisar(termo) {
+  const q = termo.trim().toLowerCase();
+  const drawer = document.getElementById("actionDrawer");
+  if (!q) {
+    drawer.classList.add("hidden");
+    return;
+  }
 
-  tbody.innerHTML = [...transacoes]
-    .reverse()
-    .map((t) => {
-      const sinal = t.tipo === "entrada" ? "+" : "-";
-      const classe = t.tipo === "entrada" ? "positivo" : "negativo";
-      return `
-        <tr>
-          <td>${t.data}</td>
-          <td>${t.descricao}${t.fixo ? ' <span class="badge">Fixo</span>' : ""}</td>
-          <td>${t.categoria}</td>
-          <td>${t.tipo === "entrada" ? "Entrada" : "Saída"}</td>
-          <td class="${classe}">${sinal}${formatarKz(t.valor)}</td>
-        </tr>
-      `;
-    })
-    .join("");
-}
+  const hits = [
+    ...db.movimentos.filter((m) => m.desc.toLowerCase().includes(q)).map((m) => `${m.cat}: ${m.desc} (${fmtKz(m.valor)})`),
+    ...db.dividas.filter((d) => d.pessoa.toLowerCase().includes(q)).map((d) => `Dívida: ${d.pessoa} (${fmtKz(d.valor)})`),
+    ...db.devedores.filter((d) => d.pessoa.toLowerCase().includes(q)).map((d) => `Devedor: ${d.pessoa} (${fmtKz(d.valor)})`),
+    ...db.investimentos.filter((i) => i.nome.toLowerCase().includes(q)).map((i) => `Investimento: ${i.nome} (${fmtKz(i.valor)})`)
+  ];
 
-function renderizarDividas(perfil) {
-  const pagarEl = document.getElementById("dividasPagarList");
-  const receberEl = document.getElementById("devedoresReceberList");
-
-  pagarEl.innerHTML = perfil.dividas
-    .map(
-      (d) => `
-      <div class="list-row-card">
-        <div>
-          <strong>${d.pessoa}</strong>
-          <div class="muted small-text">Início: ${d.inicio} • Vencimento: ${d.vencimento}</div>
-        </div>
-        <strong class="negativo">${formatarKz(d.valor)}</strong>
-      </div>
-    `
-    )
-    .join("");
-
-  receberEl.innerHTML = perfil.devedores
-    .map(
-      (d) => `
-      <div class="list-row-card">
-        <div>
-          <strong>${d.pessoa}</strong>
-          <div class="muted small-text">Concedido: ${d.inicio} • Previsão: ${d.vencimento}</div>
-        </div>
-        <strong class="positivo">${formatarKz(d.valor)}</strong>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function renderizarInvestimentos(lista) {
-  const grid = document.getElementById("investimentosGrid");
-  const rotuloRisco = { baixo: "Risco Baixo", medio: "Risco Médio", alto: "Risco Alto" };
-
-  grid.innerHTML = lista
-    .map(
-      (inv) => `
-      <article class="card">
-        <div class="card-head-row">
-          <strong>${inv.nome}</strong>
-          <span class="risk-pill risk-${inv.risco}">${rotuloRisco[inv.risco] || inv.risco}</span>
-        </div>
-        <div class="kpi-value" style="font-size:1.35rem; margin: 10px 0 4px;">${formatarKz(inv.valor)}</div>
-        <p class="muted small-text">Retorno estimado: ${inv.retorno}</p>
-      </article>
-    `
-    )
-    .join("");
-}
-
-function renderizarFilaP2P() {
-  const listaEl = document.getElementById("p2pQueueList");
-  listaEl.innerHTML = FILA_P2P.map(
-    (item, idx) => `
-    <div class="list-row-card">
-      <div>
-        <span class="badge">#${idx + 1} na Fila • ${item.prioridade}</span>
-        <h3 style="margin-top:6px; font-size:1rem;">${item.nome}</h3>
-        <p class="muted small-text">Finalidade: ${item.finalidade} • Prazo: ${item.prazo} • Juros: ${item.juros}</p>
-        <p class="small-text"><strong>Histórico:</strong> ${item.historico}</p>
-      </div>
-      <div style="text-align:right;">
-        <strong style="font-size:1.15rem; color:#0c4a6e;">${formatarKz(item.valor)}</strong>
-      </div>
-    </div>
-  `
-  ).join("");
+  drawer.classList.remove("hidden");
+  document.getElementById("drawerTitle").textContent = `Busca: "${termo}"`;
+  document.getElementById("drawerBody").innerHTML = hits.length
+    ? `<div class="list-simple">${hits.map((h) => `<div class="list-row"><span>${h}</span></div>`).join("")}</div>`
+    : `<p class="muted">Nenhum resultado encontrado.</p>`;
 }
 
 // Eventos
-document.getElementById("btnPessoal").addEventListener("click", () => {
-  contextoAtual = "pessoal";
-  document.getElementById("btnPessoal").classList.add("active");
-  document.getElementById("btnEmpresa").classList.remove("active");
-  renderizarTudo();
+document.getElementById("btnOpenSignup").addEventListener("click", () => {
+  authMode = "signup";
+  document.getElementById("authModalTitle").textContent = "Cadastrar-se";
+  document.getElementById("authBalanceField").classList.remove("hidden");
+  document.getElementById("authModal").classList.remove("hidden");
 });
 
-document.getElementById("btnEmpresa").addEventListener("click", () => {
-  contextoAtual = "empresa";
-  document.getElementById("btnEmpresa").classList.add("active");
-  document.getElementById("btnPessoal").classList.remove("active");
-  renderizarTudo();
+document.getElementById("btnOpenLogin").addEventListener("click", () => {
+  authMode = "login";
+  document.getElementById("authModalTitle").textContent = "Conectar";
+  document.getElementById("authBalanceField").classList.add("hidden");
+  document.getElementById("authModal").classList.remove("hidden");
 });
 
-document.querySelectorAll(".period-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    periodoAtual = btn.dataset.period;
-    document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderizarTudo();
-  });
+document.getElementById("btnCloseAuth").addEventListener("click", () => {
+  document.getElementById("authModal").classList.add("hidden");
 });
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => ativarAba(btn.dataset.tab));
-});
-
-document.querySelectorAll(".quick-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    if (btn.dataset.quickType) {
-      ativarAba("visao-geral");
-      document.getElementById("txTipo").value = btn.dataset.quickType;
-      document.getElementById("txValor").focus();
-    } else if (btn.dataset.jumpTab) {
-      ativarAba(btn.dataset.jumpTab);
-    }
-  });
-});
-
-document.getElementById("txForm").addEventListener("submit", (e) => {
+document.getElementById("authForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const tipo = document.getElementById("txTipo").value;
-  const valor = Number(document.getElementById("txValor").value);
-  const categoria = document.getElementById("txCategoria").value;
-  const fixo = document.getElementById("txFixo").value === "true";
-  const descricao = document.getElementById("txDescricao").value.trim();
-
-  if (!descricao || Number.isNaN(valor) || valor < 10) return;
-
-  estado[contextoAtual].transacoes.push({
-    id: Date.now(),
-    data: new Date().toISOString().slice(0, 10),
-    descricao,
-    categoria,
-    tipo,
-    valor,
-    fixo
-  });
-
-  salvarEstado();
-  e.target.reset();
-  renderizarTudo();
+  const nome = document.getElementById("authName").value.trim() || "Usuário";
+  const contato = document.getElementById("authContact").value.trim();
+  if (authMode === "signup") {
+    db.saldoBase = Number(document.getElementById("authBalance").value || 0);
+  }
+  db.user = { nome, contato };
+  salvarDB();
+  document.getElementById("authModal").classList.add("hidden");
+  syncScreens();
 });
 
-document.getElementById("btnResetDemo").addEventListener("click", () => {
-  localStorage.removeItem("scredito_proto_v2");
-  estado = structuredClone(DADOS_INICIAIS);
-  renderizarTudo();
+document.getElementById("btnLogout").addEventListener("click", () => {
+  db.user = null;
+  salvarDB();
+  syncScreens();
 });
 
-renderizarTudo();
+document.querySelectorAll(".express-tile").forEach((btn) => {
+  btn.addEventListener("click", () => abrirDrawer(btn.dataset.action));
+});
+
+document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+  document.getElementById("actionDrawer").classList.add("hidden");
+});
+
+document.getElementById("searchInput").addEventListener("input", (e) => pesquisar(e.target.value));
+
+syncScreens();
