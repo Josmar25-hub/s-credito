@@ -146,6 +146,15 @@ body {
   font-weight: 700;
 }
 
+.hero-subcopy {
+  margin-top: 12px;
+  max-width: 480px;
+  margin-inline: auto;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
 /* MODAL AUTH */
 .modal {
   position: fixed;
@@ -185,6 +194,12 @@ body {
 }
 
 /* TELA 2: PÓS-CADASTRO (Estilo Express simplificado) */
+.app-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .express-topbar {
   background: linear-gradient(135deg, #dbeafe, #bae6fd);
   border-bottom: 1px solid var(--border);
@@ -245,7 +260,8 @@ body {
 }
 
 .express-main {
-  padding: 22px 0 48px;
+  flex: 1;
+  padding: 22px 0 40px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -272,6 +288,13 @@ body {
   opacity: 0.85;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+.card-contact {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  opacity: 0.88;
 }
 
 .score-pill {
@@ -391,6 +414,49 @@ body {
   font-size: 0.88rem;
 }
 
-.positivo { color: var(--ok); font-weight: 700; }
-.negativo { color: var(--danger); font-weight: 700; }
-.muted { color: var(--muted); font-size: 0.86rem; }
+.positivo {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.negativo {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Rodapé */
+.express-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 0;
+  margin-top: auto;
+}
+
+.express-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--sky-dark);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  color: var(--sky);
+}
