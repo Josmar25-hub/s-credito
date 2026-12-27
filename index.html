@@ -111,7 +111,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TELA 2: PÓS-CADASTRO / PAINEL EXPRESS (Foco Pessoal)                  -->
+  <!-- TELA 2: PÓS-CADASTRO / PAINEL EXPRESS (SPA com Rotas Profissionais)  -->
   <!-- ===================================================================== -->
   <div id="appScreen" class="app-screen hidden">
     <header class="express-topbar">
@@ -123,7 +123,7 @@
             </svg>
           </button>
 
-          <div class="express-brand">
+          <a href="#home" class="express-brand" aria-label="Ir para início">
             <img
               src="assets/Logo.png"
               alt="S. Crédito"
@@ -132,7 +132,7 @@
             />
             <span id="expressDotFallback" class="express-dot hidden">S</span>
             <strong>S. Crédito</strong>
-          </div>
+          </a>
         </div>
 
         <div class="search-box">
@@ -165,6 +165,15 @@
       </div>
 
       <nav class="side-menu-nav">
+        <button class="menu-item" data-route="home" type="button">Painel Principal</button>
+        <button class="menu-item" data-route="gastos" type="button">Gastos</button>
+        <button class="menu-item" data-route="ganhos" type="button">Ganhos</button>
+        <button class="menu-item" data-route="economias" type="button">Economias</button>
+        <button class="menu-item" data-route="investimentos" type="button">Investimentos</button>
+        <button class="menu-item" data-route="creditos" type="button">Pedir Créditos</button>
+        <button class="menu-item" data-route="dividas" type="button">Dívidas</button>
+        <button class="menu-item" data-route="devedores" type="button">Devedores</button>
+
         <button id="btnNavSettings" class="menu-item active" type="button" aria-expanded="true" aria-controls="settingsPanel">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3" />
@@ -194,125 +203,132 @@
     </aside>
 
     <main class="container express-main">
-      <!-- Card central com informações do usuário e botão de olho para saldo -->
-      <section class="user-summary-card" aria-label="Resumo do usuário">
-        <div class="user-card-top">
-          <div>
-            <span class="card-kicker">Conta Pessoal</span>
-            <h2 id="userDisplayName">Usuário S. Crédito</h2>
-            <small id="userContactSub" class="card-contact">emanuel@scredito.ao</small>
+      <!-- Resultados da lupa (aparecem em qualquer rota quando há pesquisa) -->
+      <section id="searchResultsView" class="page-view hidden" aria-live="polite">
+        <div class="page-header">
+          <button id="btnClearSearch" class="back-btn" type="button">← Voltar</button>
+          <h2 id="searchResultsTitle">Resultados da pesquisa</h2>
+        </div>
+        <div id="searchResultsBody" class="page-card"></div>
+      </section>
+
+      <!-- ROTA PRINCIPAL: #home -->
+      <section id="view-home" class="page-view">
+        <section class="user-summary-card" aria-label="Resumo do usuário">
+          <div class="user-card-top">
+            <div>
+              <span class="card-kicker">Conta Pessoal</span>
+              <h2 id="userDisplayName">Usuário S. Crédito</h2>
+              <small id="userContactSub" class="card-contact">emanuel@scredito.ao</small>
+            </div>
+
+            <button
+              id="btnToggleBalance"
+              class="eye-btn"
+              type="button"
+              aria-label="Mostrar ou ocultar saldo"
+              aria-pressed="false"
+              title="Mostrar / ocultar saldo"
+            >
+              <svg id="eyeOpenIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19" />
+                <path d="M1 1l22 22" />
+              </svg>
+            </button>
           </div>
 
-          <button
-            id="btnToggleBalance"
-            class="eye-btn"
-            type="button"
-            aria-label="Mostrar ou ocultar saldo"
-            aria-pressed="false"
-            title="Mostrar / ocultar saldo"
-          >
-            <svg id="eyeOpenIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94" />
-              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19" />
-              <path d="M1 1l22 22" />
-            </svg>
+          <div class="user-card-balance">
+            <small>Saldo / Disponível</small>
+            <strong id="cardSaldo">0 Kz</strong>
+          </div>
+        </section>
+
+        <!-- Grade de opções estilo Multicaixa Express (navega para rotas dedicadas) -->
+        <section class="express-grid" aria-label="Opções rápidas">
+          <button class="express-tile" data-route="gastos" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M19 12l-7 7-7-7" />
+              </svg>
+            </span>
+            <span class="tile-label">Gastos</span>
           </button>
-        </div>
 
-        <div class="user-card-balance">
-          <small>Saldo / Disponível</small>
-          <strong id="cardSaldo">0 Kz</strong>
-        </div>
-      </section>
-
-      <!-- Grade de opções estilo Multicaixa Express (sinais profissionais, sem emojis) -->
-      <section class="express-grid" aria-label="Opções rápidas">
-        <button class="express-tile" data-action="gastos" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 5v14M19 12l-7 7-7-7" />
-            </svg>
-          </span>
-          <span class="tile-label">Gastos</span>
-        </button>
-
-        <button class="express-tile" data-action="ganhos" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
-          </span>
-          <span class="tile-label">Ganhos</span>
-        </button>
-
-        <button class="express-tile" data-action="economias" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-              <rect x="13" y="9" width="8" height="6" rx="1.5" />
-            </svg>
-          </span>
-          <span class="tile-label">Economias</span>
-        </button>
-
-        <button class="express-tile" data-action="investimentos" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 17l6-6 4 4 8-8" />
-              <path d="M17 7h4v4" />
-            </svg>
-          </span>
-          <span class="tile-label">Investimentos</span>
-        </button>
-
-        <button class="express-tile" data-action="creditos" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8 7h8M8 12h5" />
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-            </svg>
-          </span>
-          <span class="tile-label">Pedir Créditos</span>
-        </button>
-
-        <button class="express-tile" data-action="dividas" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <path d="M14 2v6h6M8 13h8M8 17h5" />
-            </svg>
-          </span>
-          <span class="tile-label">Dívidas</span>
-        </button>
-
-        <button class="express-tile" data-action="devedores" type="button">
-          <span class="tile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="9" cy="7" r="4" />
-              <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
-              <path d="M19 8v6M16 11h6" />
-            </svg>
-          </span>
-          <span class="tile-label">Devedores</span>
-        </button>
-      </section>
-
-      <!-- Painel contextual aberto ao clicar numa opção (ou resultados da lupa) -->
-      <section id="actionDrawer" class="drawer-card hidden" aria-live="polite">
-        <div class="drawer-head">
-          <h3 id="drawerTitle">Detalhes</h3>
-          <button id="btnCloseDrawer" class="icon-close" type="button" aria-label="Fechar painel">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+          <button class="express-tile" data-route="ganhos" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </span>
+            <span class="tile-label">Ganhos</span>
           </button>
-        </div>
-        <div id="drawerBody"></div>
+
+          <button class="express-tile" data-route="economias" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                <rect x="13" y="9" width="8" height="6" rx="1.5" />
+              </svg>
+            </span>
+            <span class="tile-label">Economias</span>
+          </button>
+
+          <button class="express-tile" data-route="investimentos" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M17 7h4v4" />
+              </svg>
+            </span>
+            <span class="tile-label">Investimentos</span>
+          </button>
+
+          <button class="express-tile" data-route="creditos" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 7h8M8 12h5" />
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+              </svg>
+            </span>
+            <span class="tile-label">Pedir Créditos</span>
+          </button>
+
+          <button class="express-tile" data-route="dividas" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+            </span>
+            <span class="tile-label">Dívidas</span>
+          </button>
+
+          <button class="express-tile" data-route="devedores" type="button">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="7" r="4" />
+                <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+                <path d="M19 8v6M16 11h6" />
+              </svg>
+            </span>
+            <span class="tile-label">Devedores</span>
+          </button>
+        </section>
       </section>
+
+      <!-- PÁGINAS DEDICADAS (SPA Views) -->
+      <section id="view-gastos" class="page-view hidden"></section>
+      <section id="view-ganhos" class="page-view hidden"></section>
+      <section id="view-economias" class="page-view hidden"></section>
+      <section id="view-investimentos" class="page-view hidden"></section>
+      <section id="view-creditos" class="page-view hidden"></section>
+      <section id="view-dividas" class="page-view hidden"></section>
+      <section id="view-devedores" class="page-view hidden"></section>
     </main>
   </div>
 
