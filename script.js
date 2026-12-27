@@ -1,15 +1,19 @@
 /**
  * S. Crédito — Lógica principal do protótipo Express (Foco Pessoal)
- * Compatível com index.html completo (landing, auth modal, busca, card central e 7 ações).
+ * Inclui: olho para mostrar/ocultar saldo, menu hambúrguer (3 barras),
+ * Definições com Modo Escuro persistido e busca instantânea.
  */
 
-const STORAGE_KEY = "scredito_express_v2";
+const STORAGE_KEY = "scredito_express_v3";
 
 const DADOS_BASE = {
-  // Simulação com usuário já cadastrado e conectado para apresentação rápida
   user: {
     nome: "Emanuel Costa",
     contato: "emanuel@scredito.ao"
+  },
+  preferences: {
+    darkMode: false,
+    hideBalance: false
   },
   saldoBase: 145000,
   economias: 90000,
@@ -33,7 +37,7 @@ const DADOS_BASE = {
 };
 
 let db = carregarDB();
-let authMode = "signup"; // "signup" | "login"
+let authMode = "signup";
 
 function carregarDB() {
   try {
@@ -43,6 +47,10 @@ function carregarDB() {
     return {
       ...structuredClone(DADOS_BASE),
       ...parsed,
+      preferences: {
+        ...DADOS_BASE.preferences,
+        ...(parsed.preferences || {})
+      },
       movimentos: Array.isArray(parsed.movimentos) ? parsed.movimentos : DADOS_BASE.movimentos,
       investimentos: Array.isArray(parsed.investimentos) ? parsed.investimentos : DADOS_BASE.investimentos,
       dividas: Array.isArray(parsed.dividas) ? parsed.dividas : DADOS_BASE.dividas,
@@ -62,6 +70,10 @@ function fmtKz(valor) {
   return `${Number(valor || 0).toLocaleString("pt-AO")} Kz`;
 }
 
+function maskMoney(valor) {
+  return db.preferences.hideBalance ? "••••••" : fmtKz(valor);
+}
+
 function escapeHtml(texto) {
   return String(texto ?? "")
     .replaceAll("&", "&amp;")
@@ -78,6 +90,26 @@ function calcularSaldo() {
   return Number(db.saldoBase || 0) + delta;
 }
 
+function aplicarPreferencias() {
+  const isDark = Boolean(db.preferences.darkMode);
+  document.body.classList.toggle("dark-mode", isDark);
+
+  const toggle = document.getElementById("btnToggleDarkMode");
+  if (toggle) {
+    toggle.setAttribute("aria-checked", String(isDark));
+  }
+
+  const hidden = Boolean(db.preferences.hideBalance);
+  const eyeBtn = document.getElementById("btnToggleBalance");
+  const eyeOpen = document.getElementById("eyeOpenIcon");
+  const eyeClosed = document.getElementById("eyeClosedIcon");
+  if (eyeBtn && eyeOpen && eyeClosed) {
+    eyeBtn.setAttribute("aria-pressed", String(hidden));
+    eyeOpen.classList.toggle("hidden", hidden);
+    eyeClosed.classList.toggle("hidden", !hidden);
+  }
+}
+
 function syncScreens() {
   const landing = document.getElementById("landingScreen");
   const app = document.getElementById("appScreen");
@@ -90,6 +122,7 @@ function syncScreens() {
     app.classList.add("hidden");
     landing.classList.remove("hidden");
   }
+  aplicarPreferencias();
 }
 
 function renderCard() {
@@ -103,14 +136,19 @@ function renderCard() {
     contactSub.textContent = db.user?.contato || "";
   }
 
-  document.getElementById("cardSaldo").textContent = fmtKz(calcularSaldo());
-  document.getElementById("cardEconomias").textContent = fmtKz(db.economias);
-  document.getElementById("cardInvestimentos").textContent = fmtKz(totalInv);
-  document.getElementById("cardDividas").textContent = fmtKz(totalDiv);
+  document.getElementById("cardSaldo").textContent = maskMoney(calcularSaldo());
+  document.getElementById("cardEconomias").textContent = maskMoney(db.economias);
+  document.getElementById("cardInvestimentos").textContent = maskMoney(totalInv);
+  document.getElementById("cardDividas").textContent = maskMoney(totalDiv);
 }
 
 function fecharDrawer() {
   document.getElementById("actionDrawer").classList.add("hidden");
+}
+
+function abrirMenuLateral(abrir) {
+  document.getElementById("sideMenu").classList.toggle("hidden", !abrir);
+  document.getElementById("sideMenuBackdrop").classList.toggle("hidden", !abrir);
 }
 
 function abrirDrawer(acao) {
@@ -146,7 +184,7 @@ function abrirDrawer(acao) {
                   (i) => `
                   <div class="list-row">
                     <span>${escapeHtml(i.desc)}</span>
-                    <strong class="${isGasto ? "negativo" : "positivo"}">${fmtKz(i.valor)}</strong>
+                    <strong class="${isGasto ? "negativo" : "positivo"}">${maskMoney(i.valor)}</strong>
                   </div>`
                 )
                 .join("")
@@ -178,7 +216,7 @@ function abrirDrawer(acao) {
   if (acao === "economias") {
     title.textContent = "Economias";
     body.innerHTML = `
-      <p class="muted">Total guardado: <strong>${fmtKz(db.economias)}</strong></p>
+      <p class="muted">Total guardado: <strong>${maskMoney(db.economias)}</strong></p>
       <form id="ecoForm" class="form-stack" style="margin-top:10px;">
         <label class="field">
           <span>Adicionar às economias (Kz)</span>
@@ -228,7 +266,7 @@ function abrirDrawer(acao) {
             (i) => `
             <div class="list-row">
               <span>${escapeHtml(i.nome)} (${escapeHtml(i.risco)})</span>
-              <strong>${fmtKz(i.valor)}</strong>
+              <strong>${maskMoney(i.valor)}</strong>
             </div>`
           )
           .join("")}
@@ -274,7 +312,7 @@ function abrirDrawer(acao) {
             (c) => `
             <div class="list-row">
               <span>${escapeHtml(c.perfil)} • ${escapeHtml(c.prazo)} (${escapeHtml(c.status)})</span>
-              <strong>${fmtKz(c.valor)}</strong>
+              <strong>${maskMoney(c.valor)}</strong>
             </div>`
           )
           .join("")}
@@ -323,7 +361,7 @@ function abrirDrawer(acao) {
             (d) => `
             <div class="list-row">
               <span>${escapeHtml(d.pessoa)} (${escapeHtml(d.prazo)})</span>
-              <strong class="negativo">${fmtKz(d.valor)}</strong>
+              <strong class="negativo">${maskMoney(d.valor)}</strong>
             </div>`
           )
           .join("")}
@@ -369,7 +407,7 @@ function abrirDrawer(acao) {
             (d) => `
             <div class="list-row">
               <span>${escapeHtml(d.pessoa)} (${escapeHtml(d.prazo)})</span>
-              <strong class="positivo">${fmtKz(d.valor)}</strong>
+              <strong class="positivo">${maskMoney(d.valor)}</strong>
             </div>`
           )
           .join("")}
@@ -402,19 +440,19 @@ function pesquisar(termo) {
   const hits = [
     ...db.movimentos
       .filter((m) => m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q))
-      .map((m) => `${m.cat}: ${m.desc} (${fmtKz(m.valor)})`),
+      .map((m) => `${m.cat}: ${m.desc} (${maskMoney(m.valor)})`),
     ...db.dividas
       .filter((d) => d.pessoa.toLowerCase().includes(q))
-      .map((d) => `Dívida: ${d.pessoa} (${fmtKz(d.valor)})`),
+      .map((d) => `Dívida: ${d.pessoa} (${maskMoney(d.valor)})`),
     ...db.devedores
       .filter((d) => d.pessoa.toLowerCase().includes(q))
-      .map((d) => `Devedor: ${d.pessoa} (${fmtKz(d.valor)})`),
+      .map((d) => `Devedor: ${d.pessoa} (${maskMoney(d.valor)})`),
     ...db.investimentos
       .filter((i) => i.nome.toLowerCase().includes(q) || i.risco.toLowerCase().includes(q))
-      .map((i) => `Investimento: ${i.nome} (${fmtKz(i.valor)})`),
+      .map((i) => `Investimento: ${i.nome} (${maskMoney(i.valor)})`),
     ...db.creditos
       .filter((c) => c.perfil.toLowerCase().includes(q) || c.status.toLowerCase().includes(q))
-      .map((c) => `Crédito P2P: ${c.perfil} (${fmtKz(c.valor)})`)
+      .map((c) => `Crédito P2P: ${c.perfil} (${maskMoney(c.valor)})`)
   ];
 
   drawer.classList.remove("hidden");
@@ -460,8 +498,27 @@ document.getElementById("authForm").addEventListener("submit", (e) => {
 document.getElementById("btnLogout").addEventListener("click", () => {
   db.user = null;
   salvarDB();
+  abrirMenuLateral(false);
   fecharDrawer();
   syncScreens();
+});
+
+// Menu hambúrguer e Definições
+document.getElementById("btnOpenMenu").addEventListener("click", () => abrirMenuLateral(true));
+document.getElementById("btnCloseMenu").addEventListener("click", () => abrirMenuLateral(false));
+document.getElementById("sideMenuBackdrop").addEventListener("click", () => abrirMenuLateral(false));
+
+document.getElementById("btnToggleDarkMode").addEventListener("click", () => {
+  db.preferences.darkMode = !db.preferences.darkMode;
+  salvarDB();
+  aplicarPreferencias();
+});
+
+document.getElementById("btnToggleBalance").addEventListener("click", () => {
+  db.preferences.hideBalance = !db.preferences.hideBalance;
+  salvarDB();
+  aplicarPreferencias();
+  renderCard();
 });
 
 // Eventos do painel Express
@@ -481,8 +538,9 @@ if (btnResetDemo) {
     localStorage.removeItem(STORAGE_KEY);
     db = structuredClone(DADOS_BASE);
     salvarDB();
+    abrirMenuLateral(false);
     fecharDrawer();
-    renderCard();
+    syncScreens();
   });
 }
 
