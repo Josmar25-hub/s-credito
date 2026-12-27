@@ -51,7 +51,7 @@ body {
   margin: 0 auto;
 }
 
-/* TELA 1: INICIAL (Estilo PayPal + Logo.png) */
+/* TELA 1: INICIAL */
 .landing-screen {
   min-height: 100vh;
   display: flex;
@@ -127,7 +127,7 @@ body {
   background: var(--sky);
   color: #ffffff;
   border: none;
-  padding: 9px 18px;
+  padding: 10px 18px;
   border-radius: 999px;
   font-weight: 600;
   cursor: pointer;
@@ -205,8 +205,7 @@ body {
   border: 1px solid var(--border);
 }
 
-.modal-head,
-.drawer-head {
+.modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -225,7 +224,7 @@ body {
   place-items: center;
 }
 
-/* TELA 2: PÓS-CADASTRO (Estilo Express simplificado) */
+/* TELA 2: TOPBAR */
 .app-screen {
   min-height: 100vh;
   display: flex;
@@ -236,6 +235,9 @@ body {
   background: var(--topbar-bg);
   border-bottom: 1px solid var(--border);
   padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }
 
 .express-topbar-inner {
@@ -267,6 +269,8 @@ body {
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .express-logo-img {
@@ -323,7 +327,7 @@ body {
   cursor: pointer;
 }
 
-/* Menu lateral (3 barras) */
+/* MENU LATERAL */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -343,7 +347,8 @@ body {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  overflow-y: auto;
 }
 
 .side-menu-head {
@@ -356,7 +361,7 @@ body {
 .side-menu-nav {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .menu-item {
@@ -364,7 +369,7 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 11px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
@@ -433,15 +438,53 @@ body {
   cursor: pointer;
 }
 
+/* CONTEÚDO & ROTAS */
 .express-main {
   flex: 1;
-  padding: 22px 0 40px;
+  padding: 22px 0 44px;
+}
+
+.page-view {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-/* Card central */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.back-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  border-color: var(--sky);
+}
+
+.page-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.page-kpi {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+/* CARD CENTRAL */
 .user-summary-card {
   background: var(--card-grad);
   color: #ffffff;
@@ -501,10 +544,10 @@ body {
   margin-top: 2px;
 }
 
-/* Grade Express */
+/* GRADE EXPRESS */
 .express-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   gap: 12px;
 }
 
@@ -538,14 +581,7 @@ body {
   color: var(--ink);
 }
 
-/* Drawer de ação */
-.drawer-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-}
-
+/* FORMULÁRIOS & LISTAS */
 .form-stack {
   display: flex;
   flex-direction: column;
@@ -571,7 +607,7 @@ body {
 }
 
 .list-simple {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -581,7 +617,7 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   font-size: 0.88rem;
