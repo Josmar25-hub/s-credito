@@ -15,13 +15,18 @@
     <header class="landing-header">
       <div class="container landing-header-inner">
         <div class="landing-brand">
-          <!-- Marca oficial S. Crédito + FAST FAIR RELIABLE -->
-          <svg class="logo-mark-sm" viewBox="0 0 120 80" aria-hidden="true">
-            <polygon points="10,50 38,22 72,22 44,50 72,78 38,78" fill="#0f172a" />
+          <img
+            src="assets/Logo.png"
+            alt="Logotipo S. Crédito"
+            class="brand-img-sm"
+            onerror="this.classList.add('hidden'); document.getElementById('svgLogoSm').classList.remove('hidden');"
+          />
+          <svg id="svgLogoSm" class="logo-mark-sm hidden" viewBox="0 0 120 80" aria-hidden="true">
+            <polygon points="10,50 38,22 72,22 44,50 72,78 38,78" fill="currentColor" />
             <polygon
               points="54,48 96,6 112,22 86,48 112,74 96,90"
               transform="translate(0,-10) scale(0.85)"
-              fill="#0f172a"
+              fill="currentColor"
             />
           </svg>
           <div class="landing-brand-text">
@@ -39,16 +44,22 @@
 
     <main class="landing-hero container">
       <div class="hero-logo-box">
-        <svg class="logo-mark-lg" viewBox="0 0 220 140" role="img" aria-label="Logotipo S. Crédito">
+        <img
+          src="assets/Logo.png"
+          alt="Logotipo S. Crédito"
+          class="brand-img-lg"
+          onerror="this.classList.add('hidden'); document.getElementById('svgLogoLg').classList.remove('hidden');"
+        />
+        <svg id="svgLogoLg" class="logo-mark-lg hidden" viewBox="0 0 220 140" role="img" aria-label="Logotipo S. Crédito">
           <polygon
             points="18,92 66,44 126,44 78,92 126,140 66,140"
             transform="translate(0,-22)"
-            fill="#0f172a"
+            fill="currentColor"
           />
           <polygon
             points="102,82 164,20 192,48 152,82 192,116 164,144"
             transform="translate(8,-12)"
-            fill="#0f172a"
+            fill="currentColor"
           />
         </svg>
         <h1 class="hero-title">S. Crédito</h1>
@@ -70,7 +81,11 @@
       <div class="modal-card">
         <div class="modal-head">
           <h2 id="authModalTitle">Cadastrar-se</h2>
-          <button id="btnCloseAuth" class="icon-close" type="button" aria-label="Fechar">✕</button>
+          <button id="btnCloseAuth" class="icon-close" type="button" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <form id="authForm" class="form-stack">
@@ -101,13 +116,24 @@
   <div id="appScreen" class="app-screen hidden">
     <header class="express-topbar">
       <div class="container express-topbar-inner">
-        <div class="express-brand">
-          <span class="express-dot">S</span>
-          <strong>S. Crédito</strong>
+        <div class="topbar-left">
+          <button id="btnOpenMenu" class="hamburger-btn" type="button" aria-label="Abrir menu de personalização">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+
+          <div class="express-brand">
+            <span class="express-dot">S</span>
+            <strong>S. Crédito</strong>
+          </div>
         </div>
 
         <div class="search-box">
-          <span class="search-icon" aria-hidden="true">🔍</span>
+          <svg class="search-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
           <input
             id="searchInput"
             type="search"
@@ -120,8 +146,49 @@
       </div>
     </header>
 
+    <!-- Menu lateral (3 barras) para personalização futura e Definições -->
+    <div id="sideMenuBackdrop" class="drawer-backdrop hidden"></div>
+    <aside id="sideMenu" class="side-menu hidden" aria-label="Menu da aplicação">
+      <div class="side-menu-head">
+        <strong>Menu S. Crédito</strong>
+        <button id="btnCloseMenu" class="icon-close" type="button" aria-label="Fechar menu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-menu-nav">
+        <button id="btnNavSettings" class="menu-item active" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Definições</span>
+        </button>
+
+        <div class="settings-box">
+          <div class="settings-row">
+            <div>
+              <strong>Modo escuro</strong>
+              <p class="muted">Reduz o brilho e o cansaço visual</p>
+            </div>
+            <button id="btnToggleDarkMode" class="toggle-btn" type="button" role="switch" aria-checked="false">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <hr class="menu-divider" />
+
+          <button id="btnResetDemo" class="btn-danger-outline full-w" type="button">
+            Resetar simulação
+          </button>
+        </div>
+      </nav>
+    </aside>
+
     <main class="container express-main">
-      <!-- Card central com informações do usuário e resumo financeiro -->
+      <!-- Card central com informações do usuário e botão de olho para saldo -->
       <section class="user-summary-card" aria-label="Resumo do usuário">
         <div class="user-card-top">
           <div>
@@ -129,7 +196,25 @@
             <h2 id="userDisplayName">Usuário S. Crédito</h2>
             <small id="userContactSub" class="card-contact">emanuel@scredito.ao</small>
           </div>
-          <span id="userScoreBadge" class="score-pill">Fila P2P: Ativa</span>
+
+          <button
+            id="btnToggleBalance"
+            class="eye-btn"
+            type="button"
+            aria-label="Mostrar ou ocultar saldo"
+            aria-pressed="false"
+            title="Mostrar / ocultar saldo"
+          >
+            <svg id="eyeOpenIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19" />
+              <path d="M1 1l22 22" />
+            </svg>
+          </button>
         </div>
 
         <div class="user-card-balance">
@@ -153,40 +238,74 @@
         </div>
       </section>
 
-      <!-- Grade de opções estilo Multicaixa Express (ordem exata solicitada) -->
+      <!-- Grade de opções estilo Multicaixa Express (sinais profissionais, sem emojis) -->
       <section class="express-grid" aria-label="Opções rápidas">
         <button class="express-tile" data-action="gastos" type="button">
-          <span class="tile-icon" aria-hidden="true">💸</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M19 12l-7 7-7-7" />
+            </svg>
+          </span>
           <span class="tile-label">Gastos</span>
         </button>
 
         <button class="express-tile" data-action="ganhos" type="button">
-          <span class="tile-icon" aria-hidden="true">💵</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </span>
           <span class="tile-label">Ganhos</span>
         </button>
 
         <button class="express-tile" data-action="economias" type="button">
-          <span class="tile-icon" aria-hidden="true">🐷</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              <rect x="13" y="9" width="8" height="6" rx="1.5" />
+            </svg>
+          </span>
           <span class="tile-label">Economias</span>
         </button>
 
         <button class="express-tile" data-action="investimentos" type="button">
-          <span class="tile-icon" aria-hidden="true">📈</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17l6-6 4 4 8-8" />
+              <path d="M17 7h4v4" />
+            </svg>
+          </span>
           <span class="tile-label">Investimentos</span>
         </button>
 
         <button class="express-tile" data-action="creditos" type="button">
-          <span class="tile-icon" aria-hidden="true">🤝</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 7h8M8 12h5" />
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+            </svg>
+          </span>
           <span class="tile-label">Pedir Créditos</span>
         </button>
 
         <button class="express-tile" data-action="dividas" type="button">
-          <span class="tile-icon" aria-hidden="true">📄</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+          </span>
           <span class="tile-label">Dívidas</span>
         </button>
 
         <button class="express-tile" data-action="devedores" type="button">
-          <span class="tile-icon" aria-hidden="true">🧾</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="7" r="4" />
+              <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+              <path d="M19 8v6M16 11h6" />
+            </svg>
+          </span>
           <span class="tile-label">Devedores</span>
         </button>
       </section>
@@ -195,18 +314,15 @@
       <section id="actionDrawer" class="drawer-card hidden" aria-live="polite">
         <div class="drawer-head">
           <h3 id="drawerTitle">Detalhes</h3>
-          <button id="btnCloseDrawer" class="icon-close" type="button" aria-label="Fechar painel">✕</button>
+          <button id="btnCloseDrawer" class="icon-close" type="button" aria-label="Fechar painel">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
         <div id="drawerBody"></div>
       </section>
     </main>
-
-    <footer class="express-footer">
-      <div class="container express-footer-inner">
-        <span>S. Crédito • FAST FAIR RELIABLE</span>
-        <button id="btnResetDemo" class="link-btn" type="button">Resetar simulação</button>
-      </div>
-    </footer>
   </div>
 
   <script src="script.js"></script>
