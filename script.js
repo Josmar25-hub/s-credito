@@ -1,10 +1,10 @@
 /**
  * S. Crédito — Lógica principal do protótipo Express (Foco Pessoal)
  * Inclui: olho para mostrar/ocultar saldo, menu hambúrguer (3 barras),
- * Definições com Modo Escuro persistido e busca instantânea.
+ * Definições expansível com Modo Escuro persistido e busca instantânea.
  */
 
-const STORAGE_KEY = "scredito_express_v3";
+const STORAGE_KEY = "scredito_express_v4";
 
 const DADOS_BASE = {
   user: {
@@ -126,9 +126,6 @@ function syncScreens() {
 }
 
 function renderCard() {
-  const totalInv = db.investimentos.reduce((acc, item) => acc + Number(item.valor || 0), 0);
-  const totalDiv = db.dividas.reduce((acc, item) => acc + Number(item.valor || 0), 0);
-
   document.getElementById("userDisplayName").textContent = db.user?.nome || "Usuário S. Crédito";
 
   const contactSub = document.getElementById("userContactSub");
@@ -137,9 +134,6 @@ function renderCard() {
   }
 
   document.getElementById("cardSaldo").textContent = maskMoney(calcularSaldo());
-  document.getElementById("cardEconomias").textContent = maskMoney(db.economias);
-  document.getElementById("cardInvestimentos").textContent = maskMoney(totalInv);
-  document.getElementById("cardDividas").textContent = maskMoney(totalDiv);
 }
 
 function fecharDrawer() {
@@ -503,10 +497,17 @@ document.getElementById("btnLogout").addEventListener("click", () => {
   syncScreens();
 });
 
-// Menu hambúrguer e Definições
+// Menu hambúrguer e Definições expansível
 document.getElementById("btnOpenMenu").addEventListener("click", () => abrirMenuLateral(true));
 document.getElementById("btnCloseMenu").addEventListener("click", () => abrirMenuLateral(false));
 document.getElementById("sideMenuBackdrop").addEventListener("click", () => abrirMenuLateral(false));
+
+document.getElementById("btnNavSettings").addEventListener("click", () => {
+  const panel = document.getElementById("settingsPanel");
+  const btn = document.getElementById("btnNavSettings");
+  const isHidden = panel.classList.toggle("hidden");
+  btn.setAttribute("aria-expanded", String(!isHidden));
+});
 
 document.getElementById("btnToggleDarkMode").addEventListener("click", () => {
   db.preferences.darkMode = !db.preferences.darkMode;
