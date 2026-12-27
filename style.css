@@ -269,6 +269,13 @@ body {
   white-space: nowrap;
 }
 
+.express-logo-img {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
 .express-dot {
   width: 32px;
   height: 32px;
@@ -343,6 +350,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-size: 1.05rem;
 }
 
 .side-menu-nav {
@@ -438,7 +446,7 @@ body {
   background: var(--card-grad);
   color: #ffffff;
   border-radius: 20px;
-  padding: 22px;
+  padding: 24px;
   box-shadow: 0 12px 28px rgba(2, 132, 199, 0.2);
 }
 
@@ -480,7 +488,7 @@ body {
 }
 
 .user-card-balance {
-  margin: 18px 0 14px;
+  margin-top: 22px;
 }
 
 .user-card-balance small {
@@ -489,21 +497,8 @@ body {
 
 .user-card-balance strong {
   display: block;
-  font-size: 1.9rem;
-}
-
-.user-card-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
-  padding-top: 12px;
-  font-size: 0.84rem;
-}
-
-.user-card-metrics span {
-  display: block;
-  opacity: 0.85;
+  font-size: 2rem;
+  margin-top: 2px;
 }
 
 /* Grade Express */
