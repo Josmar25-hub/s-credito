@@ -117,14 +117,20 @@
     <header class="express-topbar">
       <div class="container express-topbar-inner">
         <div class="topbar-left">
-          <button id="btnOpenMenu" class="hamburger-btn" type="button" aria-label="Abrir menu de personalização">
+          <button id="btnOpenMenu" class="hamburger-btn" type="button" aria-label="Abrir menu">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </button>
 
           <div class="express-brand">
-            <span class="express-dot">S</span>
+            <img
+              src="assets/Logo.png"
+              alt="S. Crédito"
+              class="express-logo-img"
+              onerror="this.classList.add('hidden'); document.getElementById('expressDotFallback').classList.remove('hidden');"
+            />
+            <span id="expressDotFallback" class="express-dot hidden">S</span>
             <strong>S. Crédito</strong>
           </div>
         </div>
@@ -146,11 +152,11 @@
       </div>
     </header>
 
-    <!-- Menu lateral (3 barras) para personalização futura e Definições -->
+    <!-- Menu lateral (3 barras) com Definições contendo o Modo escuro -->
     <div id="sideMenuBackdrop" class="drawer-backdrop hidden"></div>
     <aside id="sideMenu" class="side-menu hidden" aria-label="Menu da aplicação">
       <div class="side-menu-head">
-        <strong>Menu S. Crédito</strong>
+        <strong>Menu</strong>
         <button id="btnCloseMenu" class="icon-close" type="button" aria-label="Fechar menu">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -159,7 +165,7 @@
       </div>
 
       <nav class="side-menu-nav">
-        <button id="btnNavSettings" class="menu-item active" type="button">
+        <button id="btnNavSettings" class="menu-item active" type="button" aria-expanded="true" aria-controls="settingsPanel">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -167,7 +173,7 @@
           <span>Definições</span>
         </button>
 
-        <div class="settings-box">
+        <div id="settingsPanel" class="settings-box">
           <div class="settings-row">
             <div>
               <strong>Modo escuro</strong>
@@ -220,21 +226,6 @@
         <div class="user-card-balance">
           <small>Saldo / Disponível</small>
           <strong id="cardSaldo">0 Kz</strong>
-        </div>
-
-        <div class="user-card-metrics">
-          <div>
-            <span>Economias</span>
-            <strong id="cardEconomias">0 Kz</strong>
-          </div>
-          <div>
-            <span>Investimentos</span>
-            <strong id="cardInvestimentos">0 Kz</strong>
-          </div>
-          <div>
-            <span>Dívidas</span>
-            <strong id="cardDividas">0 Kz</strong>
-          </div>
         </div>
       </section>
 
